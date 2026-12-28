@@ -20,7 +20,7 @@ A standardized instruction file maintained by Inovix Software Labs for AI coding
    curl -o AGENTS.md https://raw.githubusercontent.com/inovixsoftwarelabs/AGENTS.md/main/AGENTS.md
    ```
 
-2. Ensure `./requirements.md` exists at the project root with your functional scope, features, behavior, and acceptance criteria.
+2. Ensure a requirements file exists at the project root with your functional scope, features, behavior, and acceptance criteria. `requirements.md` is the usual name; singular or plural and any letter case also work.
 3. Instruct your AI coding agent to read `AGENTS.md` and `./requirements.md` before planning or modifying code.
 4. On first run, the agent will audit the codebase and create or resume `./progress.md` and `./audit.md` in the repository root.
 
@@ -29,9 +29,23 @@ A standardized instruction file maintained by Inovix Software Labs for AI coding
 When resolving decisions or conflicts, agents must follow this exact priority order:
 
 1. `./requirements.md` (functional scope, features, behavior, and acceptance criteria)
-2. [Inovix Design System](https://inovix-design-system.onrender.com/) (visual design, layout, components, tokens, typography, spacing, colors, states, and interaction patterns)
-3. Existing codebase conventions (architecture, folder structure, build tooling, and testing setup)
-4. Minimal custom fallback (only when a requirement is genuinely absent from the design system and strictly necessary to finish)
+2. The four JSON manifests embedded in the [Inovix Design System](https://inovix-design-system.onrender.com/) (tokens, contracts, components, rules)
+3. Its starter templates (`#app-template`, `#deck-template`) and rendered specifications
+4. Existing codebase conventions (architecture, folder structure, build tooling, and testing setup)
+5. Minimal custom fallback (only when a requirement is genuinely absent from the design system and strictly necessary to finish)
+
+## Reading the Design System
+
+The hosted page is one large self-contained file, so agents download it and extract only the parts they need. `AGENTS.md` section 2 gives the commands.
+
+| Part | What it gives |
+| :--- | :--- |
+| `#inovix-rules-manifest` | The RFC-2119 rules and how to test each one. |
+| `#inovix-tokens-manifest` | Design tokens and themes. |
+| `#inovix-contracts-manifest` | Each component's classes, tokens, states, keyboard, accessibility and edge cases. |
+| `#inovix-components-manifest` | The component list and which component, variant or guide covers each catalog name. |
+| `template[data-page="..."]` | Component examples with HTML and CSS, patterns and guides. |
+| `#app-template`, `#deck-template` | Self-contained starters for apps and slide decks. |
 
 ## Dynamic Role Assignment
 
@@ -72,7 +86,7 @@ Agents operate in a repeating cycle until every requirement is complete and veri
 
 ## Design System Compliance & Non-Negotiable Rules
 
-- **Strict design system usage:** Agents must inspect the live [Inovix Design System](https://inovix-design-system.onrender.com/) docs before writing UI code and use only official tokens and component patterns. Custom additions are permitted only when completely uncovered by the design system and strictly required by `./requirements.md`, and must be documented in `./audit.md` under `Design System Exceptions`.
+- **Strict design system usage:** Agents must inspect the live [Inovix Design System](https://inovix-design-system.onrender.com/) before writing UI code and use only official tokens, `ix-` components and patterns, with loading, empty, error and ready states for every data view and no invented data. Custom additions are permitted only when completely uncovered by the design system and strictly required by `./requirements.md`, and must be documented in `./audit.md` under `Design System Exceptions`.
 - **No premature stops:** Do not stop after scaffolding, a partial pass, or a first green build if any requirement remains incomplete or unverified.
 - **No fabricated verification:** Only mark items `[x]` or tests as passing after actually running and observing passing results.
 - **Keep code clean and minimal:** Avoid dead code, unused imports, placeholder data where real wiring is required, and unrequested speculative features.

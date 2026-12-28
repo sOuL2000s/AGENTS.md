@@ -26,23 +26,49 @@ The deployed URL below is the **single, mandatory source of truth** for the Inov
 
 * **Human & Agent Entry Section**: `#ai-agent-entry-point`
 
-* **Starter Templates (embedded in the hosted page)**:
+### How to Read the Hosted Page
 
-  * Web apps & dashboards: `<pre id="app-template">`
+The page is one self-contained HTML file of several megabytes. Do not read it whole or through a tool that only returns visible text. Download it once to a temporary file outside the project, then extract the blocks you need:
 
-  * HTML slide decks: `<pre id="deck-template">`
+```bash
+curl -sSL https://inovix-design-system.onrender.com -o /tmp/inovix.html
+# one JSON manifest, or a starter template:
+python3 -c "import re,sys;s=open('/tmp/inovix.html',encoding='utf-8').read();print(re.search(r'<script [^>]*id=\"'+sys.argv[1]+r'\"[^>]*>(.*?)</script>',s,re.S)[1].replace(r'<\/script','</script'))" inovix-rules-manifest
+# one component, pattern or guide page:
+python3 -c "import re,sys;s=open('/tmp/inovix.html',encoding='utf-8').read();print(re.search(r'<template [^>]*data-page=\"'+sys.argv[1]+r'\"[^>]*>(.*?)</template>',s,re.S)[1])" button
+```
 
 ### Embedded Machine-Readable JSON Manifests
 
-Fetch and parse these `<script type="application/json">` blocks from `https://inovix-design-system.onrender.com` directly before writing UI code:
+Parse these `<script type="application/json">` blocks before writing UI code. Print only the entries you need; the contracts manifest is large.
 
 1. **`#inovix-tokens-manifest`**: Canonical design tokens (`canonicalRoot`) and all supported themes (`themes`).
 
-2. **`#inovix-contracts-manifest`**: Normative component contracts with exact CSS classes, required tokens, ARIA attributes, and keyboard behavior.
+2. **`#inovix-contracts-manifest`**: One entry per component: `classes`, `tokens`, `behaviors`, `variants`, `states`, `keyboard`, `accessibility`, `responsive`, `content`, `edge`, `data`, and `spec` (anatomy, tokens per variant and state, inputs, events, focus, pointer, limits, empty and error text, tests).
 
-3. **`#inovix-components-manifest`**: Complete component catalog mapped 1-to-1 to `.impl-card` definitions and verified token references.
+3. **`#inovix-components-manifest`**: Every component, and a `catalog` that maps each catalog name to the component, variant or guide that defines it. Its `docs/...` paths are files in the design system repository; on the hosted page, open `template[data-page="<id>"]` instead.
 
-4. **`#inovix-rules-manifest`**: RFC-2119 implementation rules (`MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, `MAY`).
+4. **`#inovix-rules-manifest`**: RFC-2119 implementation rules (`MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, `MAY`), each with a `testMethod`.
+
+### Pages and Starter Templates
+
+* **Component pages**: `template[data-page="<component id>"]` holds the live example and its exact HTML and CSS.
+
+* **Patterns**: `template[data-page="pattern-<name>"]` for `auth`, `bulk-actions`, `destructive`, `forms`, `loading-saving`, `long-lists`, `onboarding`, `permissions`, `screens`, `search-filter`, `states`.
+
+* **Guides**: `template[data-page="choosing"]` (which component to use), `content`, `agent-guide`, `qa`, and `platform-web`, `platform-mobile`, `platform-desktop`, `platform-cli`, `platform-email`.
+
+* **Web apps & dashboards**: `<script type="text/html" id="app-template">` (self-contained: CSS, JavaScript and icons inline). Copy it, keep its `<style>`, `<script>` and icon sprite, and replace the content.
+
+* **HTML slide decks**: `<script type="text/html" id="deck-template">`. Inside either block, `<\/script` stands for `</script`.
+
+### Using the System
+
+* Markup uses `ix-` classes. Behaviour is attached with `data-ix="..."` attributes and reports `ix:*` events; do not rewrite behaviour the script already provides. The script API is listed in the `agent-guide` page.
+
+* Theming uses `data-theme` on the root element (`ix.setTheme(id)`); the default follows the operating system.
+
+* In React, Vue or another framework, take the CSS, JavaScript and icon sprite from `#app-template` into the project unchanged, and write the documented markup. Do not assume the design system's repository files (`dist/`, `react/`, `tools/`) are available unless the project already contains them.
 
 ### Non-Negotiable RFC-2119 Rules Checklist
 
@@ -54,7 +80,9 @@ Verify every implementation against the live rules in `#inovix-rules-manifest` (
 
 * **Accessibility**: `IX-A11Y-01` (MUST maintain WCAG 2.2 AA contrast >= 4.5:1 normal text, >= 3:1 large text/borders/focus rings across all themes), `IX-A11Y-02` (MUST label every form control and icon-only button), `IX-A11Y-03` (MUST trap focus in open modals, close on Escape, restore focus to trigger), `IX-A11Y-04` (MUST support `prefers-reduced-motion: reduce` and `forced-colors: active`), `IX-A11Y-05` (MUST NOT rely on color alone for status/errors/deltas), `IX-A11Y-06` (SHOULD provide >= 44x44px touch targets on mobile).
 
-* **Layout & Navigation**: `IX-LAY-01` (MUST keep zero horizontal overflow at desktop, tablet, and mobile viewports including `320px` to `430px`), `IX-LAY-02` (MUST NOT override responsive `display: none` on `#gs-toggle` with broad header button rules), `IX-LAY-03` (MUST NOT disable browser zoom via `user-scalable=no` or `maximum-scale=1`).
+* **Layout & Navigation**: `IX-LAY-01` (MUST keep zero horizontal overflow at desktop, tablet, and mobile viewports including `320px` to `430px`), `IX-LAY-02` (MUST NOT override responsive `display: none` on header controls with broad header button rules), `IX-LAY-03` (MUST NOT disable browser zoom via `user-scalable=no` or `maximum-scale=1`).
+
+* **Components & Content**: `IX-COMP-01` (MUST use an existing component before writing new UI), `IX-STATE-01` (MUST handle loading, empty, error, and ready), `IX-CONTENT-01` (SHOULD label buttons with verb and object, sentence case, one primary action per view), `IX-DATA-01` (MUST NOT invent data, clients, reviews, or metrics).
 
 * **Decks, Offline & Quality**: `IX-DECK-01` (MUST use 16:9 `--u`-scaled stage and keyboard nav for decks), `IX-OFF-01` (SHOULD operate cleanly offline with system font fallbacks when generated as standalone HTML), `IX-QUAL-01` (SHOULD NOT ship duplicate outer IDs, broken `#anchor` links, or invalid JSON manifests), `IX-QUAL-02` (MAY include decorative motion when gated by `prefers-reduced-motion: reduce`).
 
@@ -130,7 +158,7 @@ Conforming to **`https://inovix-design-system.onrender.com`** is strictly mandat
 
 * Never invent custom UI components, visual styles, layouts, or interaction patterns when an official one exists.
 
-* Preserve contrast helper tokens (such as `--ix-hue-keep`, `--ix-mute-keep`, `--ix-line-keep` when present in the live spec) and mobile drawer invariants (no ancestor stacking-context trap blocking fixed drawers, `align-self: stretch` when using inset positioning, `translate: none` when open, scrollable overflow, `min-width: 0` on responsive markdown tables).
+* Keep the shell behavior of the `app-shell` component (class `ix-shell`) (the mobile drawer scrolls and is never trapped under another layer) and `min-width: 0` on responsive tables.
 
 * Exception rule: Only create a custom style or component if it is completely uncovered by the live design system AND strictly required by `REQUIREMENTS_FILE`. Document every exception explicitly in `AUDIT_FILE` under `Design System Exceptions`, including what is missing, why it is required, and how it reuses official tokens.
 
